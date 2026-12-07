@@ -17,6 +17,9 @@ class UserData {
 
 const regForm = document.getElementById("form");
 const submitButton = document.getElementById("submit-btn");
+const API = "http://localhost:3000";
+const REFRESH_MS = 5 * 60 * 1000;
+
 
 if(regForm) {
     regForm.addEventListener("submit", function(event) {
@@ -51,7 +54,7 @@ if (authForm) {
     });
 }
 
-const API = "http://localhost:3000";
+
 
 const rules = {
   username: v => v.trim().length >= 3 || "Минимум 3 символа",
@@ -113,3 +116,58 @@ bindForm(document.getElementById("form"), "/register", () => new UserData(
   username.value, email.value, password.value));
 bindForm(document.getElementById("auth-form"), "/login", () => ({
   username: username.value, password: password.value }));
+
+
+async function loadFriends() {
+  const body = document.getElementById("friends-body");
+  const status = document.getElementById("friends-status");
+  if (!body) return;
+  status.textContent = "Загрузка…";
+  try {
+    const res = await fetch(`${API}/friends`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { data } = await res.json();
+    body.replaceChildren(...data.map(renderFriendRow));
+    status.textContent = `Обновлено: ${new Date().toLocaleTimeString()}`;
+  } catch (err) {
+    status.textContent = "Не удалось загрузить список друзей. Проверьте, что сервер запущен.";
+  }
+}
+
+function renderFriendRow(friend) {
+  const tr = document.createElement("tr");
+
+  const nameTd = document.createElement("td");
+  nameTd.className = "name-col";
+  const img = document.createElement("img");
+  img.src = friend.avatar;
+  img.alt = `Аватар ${friend.name}`;
+  img.className = "avatar";
+  const nameSpan = document.createElement("span");
+  nameSpan.className = "post-author-name";
+  nameSpan.textContent = friend.name;
+  nameTd.append(img, nameSpan);
+
+  const statusTd = document.createElement("td");
+  statusTd.className = "status-col";
+  statusTd.textContent = friend.online ? "В сети" : "Не в сети";
+
+  const cityTd = document.createElement("td");
+  cityTd.className = "city-col";
+  cityTd.textContent = friend.city;
+
+  const actionTd = document.createElement("td");
+  actionTd.className = "action-col";
+  const link = document.createElement("a");
+  link.href = "messages.html";
+  link.textContent = "Написать";
+  actionTd.append(link);
+
+  tr.append(nameTd, statusTd, cityTd, actionTd);
+  return tr;
+}
+
+if (document.getElementById("friends-body")) {
+    loadFriends();
+    setInterval(loadFriends, REFRESH_MS);
+}
