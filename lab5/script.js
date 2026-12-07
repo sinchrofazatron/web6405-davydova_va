@@ -50,3 +50,33 @@ if (authForm) {
         window.location.href = "main_screen.html";
     });
 }
+
+const API = "http://localhost:3000";
+
+const rules = {
+  username: v => v.trim().length >= 3 || "Минимум 3 символа",
+  email:    v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || "Введите почту вида example@gmail.com",
+  password: v => v.length >= 6 || "Минимум 6 символов"
+};
+
+function validateField(input) {
+  const rule = rules[input.id];
+  if (!rule) return true;
+  const result = rule(input.value);
+  const ok = result === true;
+  const hint = document.getElementById(`${input.id}-hint`);
+  if (hint) hint.textContent = ok ? "" : result;
+  input.parentElement.classList.toggle("input--invalid", !ok);
+  input.parentElement.classList.toggle("input--valid", ok);
+  return ok;
+}
+
+function validateForm(form) {
+  const inputs = [...form.querySelectorAll("input")];
+  return inputs.map(validateField).every(Boolean);
+}
+
+document.querySelectorAll("form input").forEach(input => {
+  input.addEventListener("input", () => validateField(input));
+  input.addEventListener("blur",  () => validateField(input));
+});

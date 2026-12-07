@@ -13,6 +13,8 @@
   --color-shadow_1: rgba(0, 123, 255, 0);
   --color-shadow_2: rgba(0, 123, 255, 0.3);
   --color-shadow_3: rgba(0, 123, 255, 0);
+  --color-error: #d93025;
+  --color-success: #1e9e4a;
 }
 
 body {
@@ -641,4 +643,25 @@ a {
     transform: scale(1);
     filter: drop-shadow(0 0 0px var(--color-shadow_3));
   }
+}
+
+.input__hint {
+  display: block;
+  min-height: 16px;      
+  margin-top: 4px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--color-error);
+}
+
+.input--invalid input {
+  box-shadow: 0 0 0 2px var(--color-error);
+}
+
+.input--valid input {
+  box-shadow: 0 0 0 2px var(--color-success);
+}
+
+.input input {
+  transition: box-shadow 0.2s;
 }
