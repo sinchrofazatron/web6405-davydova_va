@@ -1,0 +1,21 @@
+{
+  "/register": { "post": { "data": { "status": "ok" } } },
+  "/login":    { "post": { "data": { "status": "ok" } } },
+  "/friends": {
+    "get": {
+      "data": [
+        { "id": 1, "name": "Sad Cat",   "avatar": "images/avatar1.jpg", "online": true,  "city": "Москва" },
+        { "id": 2, "name": "Happy Dog", "avatar": "images/avatar2.jpg", "online": true,  "city": "Сиэтл" },
+        { "id": 3, "name": "Pink Pig",  "avatar": "images/avatar3.jpg", "online": false, "city": "Лос-Анджелес" }
+      ]
+    }
+  },
+  "/posts": {
+    "get": {
+      "data": [
+        { "id": 1, "author": "Sad Cat",   "avatar": "images/avatar1.jpg", "text": "Потыгыдыкал" },
+        { "id": 2, "author": "Happy Dog", "avatar": "images/avatar2.jpg", "text": "Погулял!" }
+      ]
+    }
+  }
+}
