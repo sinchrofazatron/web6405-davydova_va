@@ -80,3 +80,36 @@ document.querySelectorAll("form input").forEach(input => {
   input.addEventListener("input", () => validateField(input));
   input.addEventListener("blur",  () => validateField(input));
 });
+
+async function postJson(path, payload) {
+  const res = await fetch(`${API}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error(`Ошибка сервера: ${res.status}`);
+  return res.json();
+}
+
+function bindForm(form, path, buildPayload) {
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!validateForm(form)) return;
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      await postJson(path, buildPayload());
+      window.location.href = "main_screen.html";
+    } catch (err) {
+      showFormError(form, "Не удалось отправить данные. Попробуйте позже.");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+bindForm(document.getElementById("form"), "/register", () => new UserData(
+  username.value, email.value, password.value));
+bindForm(document.getElementById("auth-form"), "/login", () => ({
+  username: username.value, password: password.value }));
